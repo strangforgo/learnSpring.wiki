@@ -1,0 +1,100 @@
+#首先用eclipse创建一个maven工程
+1、创建maven project 
+#1.1 选择
+Create a simple project(skip archetype selection)
+第二项也是使用：Use default Workspace location
+然后点击next
+#2.2 填写Group Id和Artifact Id,Version默认
+Group Id和Artifact Id被统称为坐标，是为了保证项目唯一性而提出的，如果你想要把你项目弄到maven本地仓库去，你想要找到你的项目就必须根据这连个id去查找。
+    groupId一般分为多个段，这里我只说两段，第一段为域，第二段为公司名称。域又分为org、com、cn等等许多，其中org为非营利组织，com为商业组织。举个apache公司的tomcat项目例子：这个项目的groupId是org.apache，它的域是org（因为tomcat是非营利项目），公司名称是apache，artigactId是tomcat。 
+
+以百度为例：
+Group Id ：com.baidu
+Artifact Id : map
+
+2、配置Maven
+#2.1 在perfect的Maven插件里配置使用的maven安装目录
+#2.2 在settings中配置好maven的远程仓库地址和本地仓库目录
+
+3、update Maven
+
+4、更新完maven工程后，出现的问题：web.xml is missing and <failOnMissingWebXml> is set to true 在pom.xml文件中出现的错误
+这时候需要右击项目——>Java EE Tools——>Generate Deployment Descriptor Stub.然后系统会在src/main/webapp/WEB_INF文件加下创建web.xml文件。错误解决！
+方法2：
+产生原因是：maven觉得这是一个web工程，需要一个web.xml文件
+
+5、配置Deployment Assembly，该文件在工程目录点击右键。这里配置的Source和Deploy Path，表示在工程部署的时候会将source目录下的内容拷贝到tomcat部署目录/Deploy Path下。
+为什么需要这个配置项：
+    因为web项目是发布到tomcat上的，Web Deployment Assembly表的source表示项目发布的源文件，对应项目文件根目录；Deploy Path即项目部署在tomcat上的文件，对应于tomcat安装目录的项目的根目录。两者在设置时是一一对应的。
+通常配置习惯：
+    通常将项目的webapp/webroot等直接存放在tomcat发布的根目录下，即在Source中设置选中webapp文件夹并确认后，在Deploy Path中直接设置“/”；将项目代码发布在WEB-INF/classes文件夹下，即Source中选中代码文件夹，Deploy Path输入WEB-INF/class；将项目引入的jar包放在WEB-INF/lib文件夹下，即Source选中jar包的目录，Deploy Path中选择WEB-INF/lib。
+
+6、下载Spring依赖
+<properties >
+       <spring.version >4.3.7.RELEASE </spring.version>
+  </properties >
+
+  <dependencies >
+        <dependency>
+           <groupId> org.springframework</groupId >
+           <artifactId> spring-context</artifactId >
+           <version> ${spring.version}</version >
+        </dependency>
+        <dependency>
+           <groupId> org.springframework</groupId >
+           <artifactId> spring-core</artifactId >
+           <version> ${spring.version}</version >
+        </dependency>
+        <dependency>
+           <groupId> org.springframework</groupId >
+           <artifactId> spring-beans</artifactId >
+           <version> ${spring.version}</version >
+        </dependency>
+       <dependency >
+           <groupId> org.springframework</groupId >
+           <artifactId> spring-web</artifactId >
+           <version> ${spring.version}</version >
+        </dependency>
+        <dependency>
+           <groupId> org.springframework</groupId >
+           <artifactId> spring-webmvc </artifactId>
+           <version> ${spring.version}</version >
+        </dependency>
+  </dependencies >
+在工位的maven环境下貌似不行，第三方maven库不支持
+
+7、编写代码
+写一个简单的controller，这个controller返回一个"Hello${username}"字符串
+
+8.spring 配置文件
+spring配置文件一般取名叫"applicationContext.xml"，当然这个不是spring默认的配置名，还是需要在web.xml中指定，这里我们
+只配置spring的配置文件，其实spring配置中主要是对一些beam的配置，这里我们暂时不需要创建任何bean，就只需要简单地添加一下
+扫描路径就可以了。
+
+这种配置文件一般放在src/main/resources目录下，前面我们已经配置部署拷贝的设置，他会在部署时被拷贝到WEB-INF/classes/目录下，这里只配置了两项其中context:annotation-config是告诉spring识别注解配置，后面的scan表示要扫描的类的package。
+
+9.配置web.xml
+web.xml实际是可有可无的东西，它是tomcat启动时需要依赖的配置，里面可以配置一些servlet、filter、listener等，一般只配置一个servlet，所有的请求都由这个servlet进行路由处理
+
+10.部署tomcat
+点击下服务添加，下一步就行，前提是在properfect中配置好了runtime
+
+11.配置tomcat
+双击新创建的Tomcat Server，进入Overview页面，这个页面可以配置这个工程运行tomcat实例，主要配置包括端口号，部署目录等等，如果端口或文件不冲突的话尽量不要修改，需要修改的一处是Server Options中勾选上“Publish module contexts to separate XML files”，虽然不知道这个是做什么的，但是血和泪的教训告诉我要选上这个，直接保存。
+
+12.启动tomcat
+
+13.测试
+http://localhost:8080/learnSpringBasis/test//hello?user=World，访问该路径，可以在网页上看到
+Hello World !这个字符，搭建完成。
+
+14.总结
+
+总的流程是：
+#首先构建maven工程：配置maven的一些配置信息，比如本地仓库地址和远端仓库地址
+##在pom.xml文件中添加要引入的jar包
+###在resource中添加spring的配置文件，这个主要是添加spring框架要使用的bean
+####在web.xml文件中配置一些监听什么的信息
+#####然后启动tomcat服务，这个需要看下文件映射是否有问题
+######写自己的业务逻辑
+
